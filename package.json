@@ -1,0 +1,13 @@
+{
+  "name": "charcoal-onepage",
+  "version": "1.0.0",
+  "description": "Charcoal labour+vehicle one-page app (file-based)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "csv-stringify": "^6.2.0"
+  }
+}

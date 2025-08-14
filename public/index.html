@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Charcoal Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* RESET */
+* {margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; transition: all 0.3s ease;}
+body {background:#f5f7fa; color:#333;}
+
+/* Hamburger Menu */
+.header-buttons {display:flex; gap:10px;}
+#menu-btn {
+  display:none;
+  background:#4dabf7;
+  border:none;
+  color:white;
+  padding:8px 12px;
+  font-size:20px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+/* MOBILE */
+@media (max-width:768px){
+  #menu-btn {display:block;}
+  nav {
+    width:0;
+    left:-220px;
+    transition: left 0.3s ease;
+    z-index:200;
+  }
+  nav.active {left:0; width:220px; box-shadow:2px 0 12px rgba(0,0,0,0.2);}
+  main {margin-left:0; padding:90px 15px 20px 15px;}
+}
+
+/* HEADER */
+header {
+  background:#ffffff;
+  color:#333;
+  padding:15px 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:fixed;
+  top:0; left:0; right:0;
+  z-index:100;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+header h1 {font-weight:600;}
+header button {
+  background:#4dabf7;
+  color:white;
+  border:none;
+  padding:8px 16px;
+  border-radius:6px;
+  cursor:pointer;
+}
+header button:hover {background:#339af0; transform:scale(1.05);}
+
+/* SIDEBAR NAVIGATION */
+nav {
+  background:#ffffff;
+  width:220px;
+  min-height:100vh;
+  padding-top:70px;
+  position:fixed;
+  top:0;
+  left:0;
+  overflow:auto;
+  border-right:1px solid #e0e0e0;
+}
+nav ul {list-style:none;}
+nav ul li {
+  padding:15px 25px;
+  cursor:pointer;
+  border-radius:8px;
+  margin:5px 10px;
+  font-weight:500;
+  color:#555;
+}
+nav ul li:hover {background:#e7f1ff; transform:translateX(5px);}
+
+/* MAIN CONTENT */
+main {
+  margin-left:220px;
+  padding:80px 30px 30px 30px;
+  min-height:100vh;
+}
+
+/* CARDS */
+.card {
+  background:#ffffff;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.05);
+  margin-bottom:25px;
+  overflow:hidden;
+}
+.card h3 {margin-bottom:15px; color:#4dabf7;}
+
+/* FORMS */
+form {display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; margin-bottom:20px;}
+input, select, button {
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:8px;
+  font-size:15px;
+  outline:none;
+  background:#fdfdfd;
+  color:#333;
+}
+input:focus, select:focus {border-color:#4dabf7; box-shadow:0 0 8px rgba(77,171,247,0.3);}
+button {
+  background:#4dabf7;
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+  border:none;
+}
+button:hover {transform:scale(1.05); box-shadow:0 5px 15px rgba(77,171,247,0.2);}
+
+/* TABLE */
+.table-container {overflow-x:auto; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.05);}
+table {width:100%; border-collapse:collapse;}
+th, td {padding:12px; border-bottom:1px solid #eee; text-align:center; font-size:14px;}
+th {background:#4dabf7; color:white;}
+tbody tr:hover {background:#e7f1ff; transform:scale(1.01);}
+tfoot td {font-weight:600; background:#f8f9fa;}
+
+/* DELETE BUTTON */
+.delete-btn {
+  background:#ff6b6b;
+  padding:6px 12px;
+  border:none;
+  border-radius:6px;
+  color:white;
+  cursor:pointer;
+  font-weight:500;
+}
+.delete-btn:hover {background:#fa5252; transform:scale(1.1);}
+
+/* LOGIN */
+#login-section {
+  display:flex;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+  background:#f5f7fa;
+}
+.login-card {
+  background:#ffffff;
+  padding:35px 30px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  width:90%;
+  max-width:380px;
+}
+.login-card h2 {margin-bottom:20px; color:#4dabf7; text-align:center;}
+
+/* RESPONSIVE */
+@media (max-width:768px){
+  nav {width:0; overflow:hidden; position:fixed;}
+  main {margin-left:0; padding:90px 15px 20px 15px;}
+  form {grid-template-columns:1fr;}
+}
+</style>  
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-section">
+  <div class="login-card">
+    <h2>Login</h2>
+    <input type="text" id="login-username" placeholder="Username">
+    <input type="password" id="login-password" placeholder="Password">
+    <button type="button" onclick="login()">Login</button>
+    <p id="login-error" style="color:red;display:none;">Invalid credentials</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+<header>
+ <header>
+  <div id="header-title">Charcoal Management</div>
+  <div class="header-buttons">
+    <button id="menu-btn">&#9776;</button> <!-- Hamburger -->
+    <button id="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+</header>
+<nav>
+  <ul id="nav-links"></ul>
+</nav>
+<main id="main-content"></main>
+</div>
+
+<script>
+
+// MOBILE MENU TOGGLE
+const menuBtn = document.getElementById('menu-btn');
+const nav = document.querySelector('nav');
+
+menuBtn.addEventListener('click', () => {
+  nav.classList.toggle('active');
+});
+
+// Close menu when a nav link is clicked (optional)
+document.querySelectorAll('nav ul li').forEach(li => {
+  li.addEventListener('click', () => {
+    if(window.innerWidth <= 768){
+      nav.classList.remove('active');
+    }
+  });
+});
+
+// DATA
+let laborData = JSON.parse(localStorage.getItem('laborData') || '[]');
+let vehicleData = JSON.parse(localStorage.getItem('vehicleData') || '[]');
+let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+let currentUser = null;
+
+// LOGIN FUNCTION
+function login() {
+  const username = document.getElementById('login-username').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value.trim();
+  document.getElementById('login-error').style.display = 'none';
+  if(username === 'admin' && password === 'Yash@3670') {
+    currentUser = {role:'admin', name:'Admin'};
+    loadApp();
+  } else if(username === 'balaji' && password === 'balaji') {
+    currentUser = {role:'balaji', name:'Balaji'};
+    loadApp();
+  } else {
+    let found = clients.find(c => c.username.toLowerCase() === username && c.password === password);
+    if(found) {
+      currentUser = {role:'client', name:found.name};
+      loadApp();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+}
+document.getElementById('login-username').addEventListener('keypress', e=>{if(e.key==='Enter') login();});
+document.getElementById('login-password').addEventListener('keypress', e=>{if(e.key==='Enter') login();});
+
+// LOGOUT
+function logout(){
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-section').style.display = 'flex';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+// LOAD APP
+function loadApp(){
+  document.getElementById('login-section').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadNav();
+}
+
+// NAVIGATION
+function loadNav(){
+  let nav = document.getElementById('nav-links');
+  nav.innerHTML = '';
+  if(currentUser.role === 'admin') {
+    nav.innerHTML += `<li onclick="renderLaborEntry()">Labor Entry</li>`;
+    nav.innerHTML += `<li onclick="renderVehicleEntry()">Vehicle Entry</li>`;
+    nav.innerHTML += `<li onclick="renderReport()">Reports</li>`;
+    nav.innerHTML += `<li onclick="renderClientAccess()">Client Access</li>`;
+    renderLaborEntry();
+  } else if(currentUser.role === 'balaji') {
+    nav.innerHTML += `<li onclick="renderReport(true)">Reports</li>`;
+    renderReport(true);
+  } else {
+    nav.innerHTML += `<li onclick="renderReport()">Reports</li>`;
+    renderReport();
+  }
+}
+
+// LABOR ENTRY
+function renderLaborEntry(){
+  let html = `<div class="card"><h2>Labor Entry</h2>
+  <form id="labor-form">
+    <input type="text" name="name" placeholder="Labour Name" required>
+    <input type="date" name="date" required>
+    <input type="number" name="moto" placeholder="Moto Mal" required>
+    <input type="number" name="giti" placeholder="Giti" required>
+    <input type="number" name="pati" placeholder="Pati" required>
+    <input type="number" name="mood" placeholder="Mood" required>
+    <input type="number" name="palo" placeholder="Palo" required>
+    <button type="submit">Add</button>
+  </form></div>`;
+  html += renderLaborTable(laborData);
+  document.getElementById('main-content').innerHTML = html;
+  document.getElementById('labor-form').onsubmit = e=>{
+    e.preventDefault();
+    let f = e.target;
+    laborData.push({name:f.name.value.trim(), date:f.date.value, moto:f.moto.value, giti:f.giti.value, pati:f.pati.value, mood:f.mood.value, palo:f.palo.value});
+    localStorage.setItem('laborData', JSON.stringify(laborData));
+    renderLaborEntry();
+  }
+}
+
+// LABOR TABLE
+function renderLaborTable(data){
+  let html = `<div class="card table-container"><table>
+  <thead><tr>
+    <th>Labour Name</th><th>Date</th>
+    <th class="num-col">Moto</th><th class="num-col">Giti</th>
+    <th class="num-col">Pati</th><th class="num-col">Mood</th>
+    <th class="num-col">Total</th><th class="num-col">Palo</th>
+    <th class="num-col">Grand Total</th>`;
+  if(currentUser.role==='admin') html += `<th>Action</th>`;
+  html += `</tr></thead><tbody>`;
+  let totals = {moto:0,giti:0,pati:0,mood:0,total:0,palo:0,grand:0};
+  data.forEach((row,i)=>{
+    let total = (+row.moto)+(+row.giti)+(+row.pati)+(+row.mood);
+    let grand = total + (+row.palo);
+    totals.moto+=+row.moto; totals.giti+=+row.giti; totals.pati+=+row.pati; totals.mood+=+row.mood;
+    totals.total+=total; totals.palo+=+row.palo; totals.grand+=grand;
+    html += `<tr><td>${row.name}</td><td>${row.date}</td>
+    <td class="num-col">${row.moto}</td><td class="num-col">${row.giti}</td>
+    <td class="num-col">${row.pati}</td><td class="num-col">${row.mood}</td>
+    <td class="num-col">${total}</td><td class="num-col">${row.palo}</td>
+    <td class="num-col">${grand}</td>`;
+    if(currentUser.role==='admin') html += `<td><button class="delete-btn" onclick="deleteLabor(${i})">Delete</button></td>`;
+    html += `</tr>`;
+  });
+  html += `</tbody><tfoot><tr>
+  <td colspan="2">Total</td>
+  <td class="num-col">${totals.moto}</td><td class="num-col">${totals.giti}</td>
+  <td class="num-col">${totals.pati}</td><td class="num-col">${totals.mood}</td>
+  <td class="num-col">${totals.total}</td><td class="num-col">${totals.palo}</td>
+  <td class="num-col">${totals.grand}</td>`;
+  if(currentUser.role==='admin' || currentUser.role==='balaji') html += `<td></td>`;
+  html += `</tr></tfoot></table></div>`;
+  return html;
+}
+function deleteLabor(index){
+  if(confirm('Delete this labor entry?')){ laborData.splice(index,1); localStorage.setItem('laborData', JSON.stringify(laborData)); renderLaborEntry(); }
+}
+
+// VEHICLE ENTRY
+function renderVehicleEntry() {
+  let html = `<div class="card"><h2>Vehicle Entry</h2>
+    <form id="vehicle-form">
+      <select name="name" required>
+        ${[...new Set(laborData.map(l => l.name))].map(n => `<option>${n}</option>`).join('')}
+      </select>
+      <input type="date" name="date" required>
+      <input type="text" name="vehicleno" placeholder="Vehicle No" required>
+      <select name="status"><option>Load</option><option>Unload</option></select>
+      <input type="number" name="weight" placeholder="Weight" required>
+      <button type="submit">Add Vehicle</button>
+    </form>
+  </div>`;
+
+  html += renderVehicleReportTable(vehicleData);
+  document.getElementById('main-content').innerHTML = html;
+
+  document.getElementById('vehicle-form').onsubmit = e => {
+    e.preventDefault();
+    let f = e.target;
+    vehicleData.push({
+      name: f.name.value,
+      date: f.date.value,
+      vehicleno: f.vehicleno.value,
+      status: f.status.value,
+      weight: f.weight.value
+    });
+    localStorage.setItem('vehicleData', JSON.stringify(vehicleData));
+    renderVehicleEntry();
+  }
+}
+
+// VEHICLE TABLE
+function renderVehicleReportTable(data) {
+  if (data.length === 0) return `<div class="card table-container"><p>No Vehicle Records</p></div>`;
+
+  let html = `<div class="card table-container"><h3>Vehicle Details</h3><table>
+    <thead><tr>
+      <th>Labour Name</th><th>Date</th><th>Vehicle No</th><th>Status</th><th>Weight</th>`;
+  if(currentUser.role === 'admin') html += `<th>Action</th>`;
+  html += `</tr></thead><tbody>`;
+
+  let totalWeight = 0;
+  data.forEach((row, i) => {
+    totalWeight += +row.weight;
+    html += `<tr>
+      <td>${row.name}</td><td>${row.date}</td>
+      <td>${row.vehicleno}</td><td>${row.status}</td>
+      <td class="num-col">${row.weight}</td>`;
+    if(currentUser.role === 'admin') {
+      html += `<td><button class="delete-btn" onclick="deleteVehicle(${i})">Delete</button></td>`;
+    }
+    html += `</tr>`;
+  });
+
+  html += `</tbody><tfoot><tr>
+    <td colspan="${currentUser.role === 'admin' ? 5 : 4}">Total Weight</td>
+    <td class="num-col">${totalWeight}</td>`;
+  if(currentUser.role === 'admin') html += `<td></td>`;
+  html += `</tr></tfoot></table></div>`;
+
+  return html;
+}
+
+// DELETE VEHICLE FUNCTION
+function deleteVehicle(index) {
+  if(currentUser.role !== 'admin') return; // Only admin can delete
+  if(confirm('Delete this vehicle entry?')) {
+    vehicleData.splice(index, 1);
+    localStorage.setItem('vehicleData', JSON.stringify(vehicleData));
+    renderVehicleEntry(); // Refresh the vehicle table
+  }
+}
+
+
+// REPORT
+function renderReport() {
+  let names = [...new Set(laborData.map(l => l.name))].sort();
+  names.unshift("All Labors");
+
+  let dropdown = `<select id="report-select">
+    ${names.map(n => `<option>${n}</option>`).join('')}
+  </select>`;
+
+  document.getElementById('main-content').innerHTML = `<div class="card">
+    <h2>Reports</h2>
+    ${dropdown}
+    <div id="report-tables">
+      <div id="labor-report"></div>
+      <div id="vehicle-report"></div>
+    </div>
+  </div>`;
+
+  document.getElementById('report-select').onchange = () => {
+    let val = document.getElementById('report-select').value;
+    renderReportTables(val === "All Labors" ? null : val);
+  };
+
+  renderReportTables(); // initial render
+}
+
+function renderReportTables(nameFilter = null) {
+  let filteredLabor = laborData.filter(r => !nameFilter || r.name === nameFilter);
+  document.getElementById('labor-report').innerHTML = renderLaborTable(filteredLabor);
+
+  let filteredVehicle = vehicleData.filter(v => !nameFilter || v.name === nameFilter);
+  document.getElementById('vehicle-report').innerHTML = renderVehicleReportTable(filteredVehicle);
+}
+  
+
+// CLIENT ACCESS
+function renderClientAccess(){
+  let html = `<div class="card"><h2>Client Access</h2>
+    <form id="add-client-form">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Add Client</button>
+    </form>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Username</th><th>Password</th><th>Action</th></tr></thead>
+        <tbody>`;
+  clients.forEach((c,i)=>{
+    html += `<tr>
+      <td>${c.username}</td>
+      <td>${c.password}</td>
+      <td><button class="delete-btn" onclick="deleteClient(${i})">Delete</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+  
+  document.getElementById('main-content').innerHTML = html;
+
+  // ADD CLIENT FORM
+  document.getElementById('add-client-form').onsubmit = e => {
+    e.preventDefault();
+    let f = e.target;
+    let username = f.username.value.trim();
+    let password = f.password.value.trim();
+    if(clients.find(c => c.username.toLowerCase() === username.toLowerCase())){
+      alert('Client username already exists!');
+      return;
+    }
+    clients.push({username,password});
+    localStorage.setItem('clients', JSON.stringify(clients));
+    renderClientAccess();
+  }
+}
+
+function deleteClient(index){
+  if(confirm('Delete this client?')){
+    clients.splice(index,1);
+    localStorage.setItem('clients', JSON.stringify(clients));
+    renderClientAccess();
+  }
+}
+
+
+</script>
+</body>
+</html>
